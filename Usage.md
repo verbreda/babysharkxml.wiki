@@ -15,7 +15,7 @@ Options:
 Parser and view XML files are loaded from:
 
 1. `/usr/share/babysharkxml/configs` (installed location)
-2. `./babyshark_cfgs` relative to the current working directory (source tree)
+2. `./configs` relative to the current working directory (source tree)
 
 All `.xml` files found in those directories are loaded. The file passed on the
 command line, or `~/babyshark.xml` by default, stores the selected theme and
@@ -64,11 +64,11 @@ stream shows packet/byte/bandwidth statistics.
 | `R` | Reload interfaces after an address change | IF |
 | `F` | Set capture filter | IF |
 | `F` | Lock/unlock stream (prevent age-out) | L2, L3, Raw |
-| `C` | Clear all stream or log data | L2, L3, Log |
+| `C` | Clear stream/list data or log messages | L2, L3, Lst, Log |
 | `S` | Clear stream statistics | L2, L3 |
 | `B` | Sort streams by bandwidth | L2, L3 |
 | `M` | Sort streams by destination MAC | L2, L3 |
-| `TAB` | Toggle hex/decode (and graph on Raw) | Raw, Log |
+| `TAB` | Toggle hex/decode (and graph on Raw) | Raw, Lst |
 | `+` / `-` / `=` | Zoom bandwidth graph window in/out | Raw |
 | Page Up / Page Down | Scroll packet view one line | Raw |
 | Ctrl+Up / Ctrl+Down | Scroll packet view one line | Log |
@@ -85,9 +85,11 @@ menu to change views or select rows in list views.
 
 ## Notes
 
-* Pressing **L** rebuilds streams/logs from the new parser definitions. View
-  table layout changes require restarting the application because pages are
-  built at startup.
+* Pressing **L** reloads parser and view XML files, rebuilds streams/logs from
+  the new parser definitions, and rebuilds the table pages so layout changes
+  take effect without restarting.
+* Errors and status notices appear briefly in the input line at the bottom of
+  the screen. They do not block capture, statistics, or keyboard input.
 * Pressing **S** writes the selected theme and all theme colors to the
   appearance config path; parser/view XML files are not rewritten.
 * If capture privileges are missing, the interface list may still appear but

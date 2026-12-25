@@ -18,7 +18,8 @@ src/            Core application code
   pkt_builder.*    Packet serialization helper used by tests
   streamlist.*     Fixed-size stream table
   streamitem.*     Per-stream packet data and PktStats
-  loglist.*        Rolling packet log
+  pktlist.*        Rolling packet list
+  logstore.*       Bounded application log store
   pktstats.*       Stats wrapper and SI formatting
   ipv4_address.*   IPv4 address helpers
   ipv6_address.*   IPv6 address helpers (inet_pton/inet_ntop)
@@ -29,19 +30,20 @@ src/            Core application code
 
 pages/src/      NCurses UI
   pages.cpp        Event loop, mode bar, status bar, signal checks, view switching
-  page_base.cpp    Common page behavior, packet hex/decode drawing, dialogs
+  page_base.cpp    Common page behavior, packet hex/decode drawing, notices
   page_ifaces.cpp  IF view
   page_view.cpp    XML table views (L2/L3/...)
   page_raw.cpp     RAW packet/hex/decode/graph view
-  page_log.cpp     LOG packet list/detail view
+  page_list.cpp    Lst rolling packet list/detail view
+  page_log.cpp     Log application-diagnostics view
   page_stats.cpp   STAT per-interface view
   page_options.cpp OPTS theme selection
   page_help.cpp    HELP view
   table.cpp        Table drawing helpers
-  chart.cpp        Bandwidth chart
+  chart.cpp        Bandwidth chart with auto-scaling Y axis
   draw_common.cpp  Colors, input helpers
 
-babyshark_cfgs/ XML parser/view configs installed at runtime
+configs/        XML parser/view configs installed at runtime
 tests/          Standalone CTest regression tests
 scripts/        gen_help_cpp.sh, postinst, run_cppcheck.sh, verify_deb.sh
 third_party/    Vendored pcap_iface_mgr submodule
@@ -51,13 +53,14 @@ third_party/    Vendored pcap_iface_mgr submodule
 
 1. `pcap_iface_mgr` capture thread calls the `Data::captureCallback()` wrapper.
 2. The callback checks pause state, resolves the interface index, and calls
-   `Data::ProcessCapturedPacket()` under `m_parserMutex`.
+   `Data::ProcessCapturedPacket()` using the atomically published
+   `PktParserCfg` snapshot.
 3. `PktParser::ParsePkt()` walks the active `PktParserCfg` graph:
    * formats enter their first field/decision;
    * fields read a bit range from the shared raw frame, using configured fixed
      widths or dynamic length fields;
    * decisions compare previously parsed values and select a branch.
-4. The resulting `PktData` is stored in the rolling `LogList` and matched or
+4. The resulting `PktData` is stored in the rolling `PktList` and matched or
    inserted into the fixed-size `StreamList` using the hash of fields marked
    `hash="true"`.
 5. Failed parses increment the per-interface parser-rejected counter.
@@ -73,22 +76,30 @@ not copy the frame.
 
 * Each open interface has a capture thread in `pcap_iface_mgr`.
 * The GUI runs a single thread with a 20 Hz redraw/update loop.
-* `Data::m_parserMutex` serializes parsing and parser configuration swaps.
-* `StreamList` and `LogList` use recursive mutexes; accessors can call one
-  another while a page holds the list lock.
+* The active parser is published as an atomic `shared_ptr<const PktParserCfg>`,
+  so capture threads parse concurrently and reloads swap the schema without a
+  global parser mutex.
+* `StreamList` and `PktList` use recursive mutexes and snapshot/scoped
+  accessors; accessors can call one another while a page holds the list lock.
 * `Data::m_ifaceMutex` is recursive for interface queries/table draws.
+* `InterfaceManager` owns sessions through `shared_ptr`, so a page or the stats
+  thread holding a session keeps it alive across interface refreshes.
 * `PktData` field maps and `PacketStats` use their own synchronization where
   needed.
 
 ## Configuration reload
 
-`Data::LoadConfig()` discovers all `.xml` files in the config directories,
-builds a fresh `PktParserCfg` (`LoadFile()` + `ProcessConfig()`), loads new view
-tables, then swaps the parser under `m_parserMutex` after clearing streams and
-logs. If any parser step fails, the live parser is left unchanged.
+`Data::LoadConfig()` discovers all `.xml` files in the config directories and
+stages a complete candidate: a fresh `PktParserCfg` (`LoadFile()` +
+`ProcessConfig()`), validated view tables, and theme/appearance data. If any
+step fails, the live configuration is left unchanged. On success the parser
+and `ConfigData` are swapped atomically, streams and logs are cleared, and the
+UI rebuilds its table pages from the new layouts.
 
-View table pages are created from `Config.Tables` when `Pages` is constructed.
-Changing view XML files while running requires a restart to rebuild pages.
+The user appearance file is optional, so an absent `~/babyshark.xml` does not
+prevent parser/view definitions from loading. View table pages are rebuilt from
+`Config.Tables` after a reload as well as at startup, so layout changes applied
+with **L** do not require a restart.
 
 ## Shutdown and signals
 
@@ -107,7 +118,8 @@ process returns `128 + signal` when terminated by a signal.
 2. For a new field type or display format, update `src/pkt_data_value.*` and
    `pkt_parser_cfg.cpp` validation.
 3. Add or extend a view XML table definition.
-4. Add regression coverage in `tests/packet_tests.cpp`.
+4. Add regression coverage in `tests/packet_tests.cpp` (and UI geometry
+   coverage in `tests/ui_geometry_tests.cpp` when layout/scaling changes).
 5. Update `TODO.txt` and the wiki when behavior changes.
 
 Packet transmission is intentionally out of scope; the runtime has no transmit

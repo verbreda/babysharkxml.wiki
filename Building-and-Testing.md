@@ -95,9 +95,15 @@ Targets:
 * `packet_regressions` (`tests/packet_tests.cpp`) — loads and validates the
   installed XML format configs, tests IGMPv3 and PTP formatting, parser
   length/type validation, IPv6 round trips, table config loading, capture
-  filter validation, and packet builder serialization.
+  filter validation, view-regex caching/order, duplicate-key and hash
+  handling, and packet builder serialization.
 * `signal_shutdown` (`tests/signal_tests.cpp`) — verifies self-pipe signal
   installation and consumption.
+* `ui_geometry` (`tests/ui_geometry_tests.cpp`) — verifies chart geometry,
+  clamping, and Y-axis auto-scaling for tiny terminals and high-rate series.
+
+Core, pages, executable, and test targets compile with `-Wall -Wextra -Wvla`;
+`BABYSHARK_WERROR=ON` promotes any warnings to errors.
 
 ## Static analysis
 

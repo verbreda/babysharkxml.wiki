@@ -85,7 +85,7 @@ From the source tree:
 ./build/release/babysharkxml
 ```
 
-The source-tree run finds parser/view XMLs in `./babyshark_cfgs`. Add
+The source-tree run finds parser/view XMLs in `./configs`. Add
 capabilities to that binary if you do not want to use `sudo`:
 
 ```bash

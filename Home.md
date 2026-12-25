@@ -20,8 +20,11 @@ show live per-stream totals and bandwidth.
 * Interface discovery and libpcap capture through the vendored
   `pcap_iface_mgr` library
 * Per-interface and per-stream byte, packet, and bandwidth statistics
-* RAW packet hex view and LOG page with hex/decode views
-* Bandwidth history graph with adjustable zoom window
+* RAW packet view with hex, decoded, and bandwidth-graph modes
+* Lst page with a rolling packet list and hex/decode detail view
+* Log page with time-stamped application diagnostics by severity and module
+* Bandwidth history graph with adjustable zoom window and auto-scaling axis
+* Non-blocking status/error notices in the input line
 * Configurable ncurses themes (built-in defaults plus XML-defined themes)
 * Example format definitions for Ethernet, VLAN/QinQ, IPv4, IPv6, ARP, MPLS,
   PTP (L2 1588v2), AVTP, ICMP, IGMP, TCP, UDP, and BPDU

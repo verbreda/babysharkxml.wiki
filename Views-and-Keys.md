@@ -10,8 +10,9 @@ or click a menu item with the mouse. A full key reference is in
 | **IF** | Interfaces, capture control, capture filter, per-interface counters |
 | **L2 / L3 / …** | Stream tables generated from `view_*.xml` definitions |
 | **RAW** | Selected stream packet with hex, decoded, and bandwidth graph views |
-| **LOG** | Rolling log of recent packets with hex/decode details |
-| **STAT** | Per-interface receive/transmit counters |
+| **Lst** | Rolling packet list with hex/decode detail view |
+| **Log** | Application diagnostics by time, severity, and module |
+| **STAT** | Per-interface receive counters and bandwidth |
 | **OPTS** | Color theme selection |
 | **HELP** | Built-in key reference |
 
@@ -62,23 +63,30 @@ Shows the selected stream's information and packet contents.
 * **F** locks/unlocks the selected stream so it is not aged out.
 * Up/Down select a stream.
 
-## LOG — Capture log
+## Lst — Packet list
 
-A rolling log of recent packets with timestamp, interface, source,
+A rolling list of recent packets with timestamp, interface, source,
 destination, protocol, and length. Selecting a row shows the packet below the
 table.
 
 * **TAB** toggles hex and decoded views.
-* **C** clears the log.
+* **C** clears the list.
 * Ctrl+Up / Ctrl+Down scroll one line; Ctrl+Page Up / Ctrl+Page Down scroll a
   page; Ctrl+Home / Ctrl+End jump to the start or end.
 * Arrow keys, Home/End, and Page Up/Page Down move the selection.
 
+## Log — Application log
+
+A scrolling log of application diagnostics (config/parser errors, interface
+and capture events) with time, severity, module, and message columns. **C**
+clears the log; arrow keys, Home/End, and Page Up / Page Down scroll it.
+
 ## STAT — Interface statistics
 
-Per-interface receive and transmit totals, packet counts, bandwidth, oversize
-frames, and parser-rejected counts. **W** toggles the byte columns between
-**Wire** and **Data** size.
+Per-interface receive totals, packet counts, bandwidth, oversize frames, and
+parser-rejected counts. **W** toggles the byte columns between **Wire** and
+**Data** size. Transmit counters are not shown because packet transmission is
+intentionally not supported.
 
 ## OPTS — Options
 

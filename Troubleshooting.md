@@ -34,7 +34,7 @@ sudo babysharkxml
 Parser and view XML files are searched in:
 
 1. `/usr/share/babysharkxml/configs`
-2. `./babyshark_cfgs` (relative to the current working directory)
+2. `./configs` (relative to the current working directory)
 
 Check that the files are present and that the installed package includes them:
 
@@ -42,18 +42,18 @@ Check that the files are present and that the installed package includes them:
 ls /usr/share/babysharkxml/configs
 ```
 
-Parser errors are printed to stderr; run the program from a terminal or check
-the error text before the curses screen takes over. The parser requires a valid
-`eth.dst-mac` start field and valid type/length combinations:
+Parser and view errors are recorded on the **Log** page with time, severity,
+and module; command-line errors are also written to stderr. The parser requires
+a valid `eth.dst-mac` start field and valid type/length combinations:
 
 * MAC fields 48 bits, IPv4 32 bits, IPv6 128 bits
 * signed fields 1–32 bits, unsigned 1–64 bits
 * non-bytearray fields need an explicit `lengthBytes` or `lengthBits`
 * only bytearray fields may use `lengthField`
 
-Press **L** to reload parser configs after editing them. View table layout
-changes are applied at startup; restart the program after editing a `view_*.xml`
-file.
+Press **L** to reload parser and view configs after editing them; completed
+reloads rebuild the table pages, so layout changes take effect without a
+restart. A failed reload leaves the previous parser and tables active.
 
 ## Appearance file is not being found
 
@@ -76,8 +76,8 @@ Pressing **S** saves the appearance file; it does not rewrite parser/view XMLs.
 
 Filters use libpcap syntax. See the
 [pcap-filter manual](https://www.tcpdump.org/manpages/pcap-filter.7.html).
-An invalid expression is reported on the IF page and the previous filter is
-kept.
+An invalid expression is shown as a brief input-line notice on the IF page and
+the previous filter is kept.
 
 ## Colors look wrong or the display is garbled
 

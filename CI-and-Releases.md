@@ -7,7 +7,7 @@ requests, and manual `workflow_dispatch` runs. Jobs:
 
 | Job | What it does |
 | --- | --- |
-| Build Debug | Configures with `BUILD_TESTING=ON` and `BABYSHARK_WERROR=ON`, builds, runs CTest |
+| Build Debug | Configures with `BUILD_TESTING=ON` and `BABYSHARK_WERROR=ON`, builds, runs the packet, signal, and UI geometry CTest suites |
 | Build Release | Configures with `BABYSHARK_WERROR=ON`, builds, creates the Debian package, runs `scripts/verify_deb.sh`, uploads the `.deb` artifact |
 | Static analysis (cppcheck) | Installs cppcheck and runs `scripts/run_cppcheck.sh` |
 | ASan/UBSan tests | Builds and runs tests with AddressSanitizer and UBSan; allowed to fail |

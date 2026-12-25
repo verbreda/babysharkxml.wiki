@@ -12,16 +12,17 @@ At startup, and when **L** is pressed, every `.xml` file in these directories
 is loaded in sorted path order:
 
 1. `/usr/share/babysharkxml/configs` (installed location)
-2. `./babyshark_cfgs` relative to the current working directory (source tree)
+2. `./configs` relative to the current working directory (source tree)
 
 Format files contain one or more `<format>` top-level elements. View files
 contain a `<tables>` document. Other XML files in the same directory are
 ignored by the parser/view loaders.
 
-Pressing **L** builds a complete replacement parser configuration and swaps it
-in under the parser lock after clearing streams and logs. View table layouts
-are instantiated as pages at startup; edit view XML and restart to change page
-layouts.
+Pressing **L** stages a complete replacement parser configuration, validated
+view tables, and theme/appearance data, then swaps them in atomically after
+clearing streams and logs. A failed reload leaves the live configuration
+unchanged. Table pages are rebuilt from the new view definitions, so layout
+changes take effect without restarting.
 
 ## Parser format XML
 
@@ -108,6 +109,10 @@ A view file defines one or more tables:
 * Missing color attributes use the selected theme's defaults.
 * `data` may be `index`, `src-port-idx`, a `stats.*` name, a parser field name,
   or a regular expression matched against field names.
+* View regular expressions are validated and compiled once while the config
+  loads; invalid patterns are rejected and malformed cached patterns never
+  match. Matching resolves in field insertion order so results are
+  deterministic.
 * Installed example views are `view_l2.xml` and `view_l3.xml`.
 
 ## Appearance file
@@ -142,4 +147,5 @@ Color values are ncurses color indices (0–15). Built-in themes are
 name replaces the built-in one. Missing theme color attributes default to 0.
 
 Pressing **S** rewrites the appearance file with all themes and the selected
-theme. Parser/view XML files are not rewritten by **S**.
+theme. Parser/view XML files are not rewritten by **S**. Parser/view errors are
+recorded on the **Log** page rather than printed as blocking dialogs.

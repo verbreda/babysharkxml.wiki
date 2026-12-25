@@ -1,7 +1,7 @@
 # Supported Protocols
 
 BabySharkXML's protocol support is defined by the XML format files in
-`babyshark_cfgs/`. The installed examples decode:
+`configs/`. The installed examples decode:
 
 | Layer | Format definition | Decoded fields |
 | --- | --- | --- |
